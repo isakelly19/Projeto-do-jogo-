@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Jogo da Cabra Cega</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background-color: #222;
+        color: white;
+        text-align: center;
+        background-image: url("https://img.myloview.com.br/quadros/pixel-art-fundo-com-animais-da-fazenda-grama-prado-arvores-e-celeiro-400-131290992.jpg");
+        background-size: 1300px;
+        background-repeat: no-repeat;
+    }
+
+    #tela-inicial, #tela-jogo {
+        display: none;
+        height: 100vh;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    #tela-inicial {
+        font-family: 'chewy', cursive;
+        color: white;
+        padding: 15px 30px;
+        font-size: 22px;
+        display: flex;
+        background: url('https://i.imgur.com/2Q1ZQkQ.jpeg') center/cover no-repeat;
+    }
+
+    h1 {
+        font-family:'press Start 2p', cursive;
+        font-size: 60px;
+        background: linear-gradient(45deg, #ffcc00, #ff6600);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 3px 3px 0px #000, 6px 6px 0px rgba(255,255,255,0.4);
+        animation: titlefloat 2s ease-in-out infinite;
+        margin-bottom: 20px;
+        z-index: 1;
+    }
+    h2 {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 18px;
+        color: #fff176;
+        text-shadow: 2px 2px 0px #000;
+        margin-bottom: 30px;
+        animation: glow 1.5s infinite alternate;
+    }
+
+    @keyframes titleFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+
+    @keyframes glow {
+        0% { text-shadow: 2px 2px 0px #000, 0 0 5px #ffcc00; }
+        100% { text-shadow: 2px 2px 0px #000, 0 0 15px #ff6600; }
+    }
+    
+    .btn {
+        background: linear-gradient(45deg, #28a745, #4caf50);
+        color: white;
+        padding: 15px 30px;
+        font-size: 22px;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        z-index: 1;
+        animation: pulse 1.5s infinite;
+        transition: 0.3s;
+    }
+
+    .btn:hover {
+        background: linear-gradient(45deg, #ffeb3b, #ff9800);
+        transform: scale(1.1);
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    #jogo-area {
+        position: relative;
+        background-color: #444;
+        border: 2px solid white;
+        margin: 20px auto;
+        overflow: hidden;
+    }
+
+    .player, .alvo {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+
+    }
+
+    .player {
+     width: 70px;
+     height: 70px;
+    background-image: url('cabra.png');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center; 
+    border: none;
+    outline: none;
+    }
+
+    .alvo {
+        width: 60px;
+        height: 60px;
+        background-image: url('arbusto.png');
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center;
+        border: none;
+        outline: none;
+        display: none;
+    }
+
+    #dica, #info-jogo {
+        font-size: 22px;
+        margin-top: 15px;
+    }
+
+    /* Banner da fase */
+    #fase-banner {
+        display: none;
+        position: fixed;
+        top: 40%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0,0,0,0.8);
+        color: #fff;
+        padding: 30px 60px;
+        font-size: 50px;
+        font-weight: bold;
+        border-radius: 20px;
+        z-index: 999;
+        box-shadow: 0 0 20px #fff;
+        transition: opacity 0.5s ease;
+    }
+    #tela-final{
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0 ,0.9);
+        color: white;
+        font-size: 50px;
+        font-weight: bold;
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+    }
+    #tela-final .btn{
+        margin-top: 30px;
+        font-size: 25px;
+        padding: 10px 25px;
+    }
+    
+</style>
+</head>
+<body>
+
+<!-- Tela Inicial -->
+<div id="tela-inicial">
+    <h1>𝙅𝙤𝙜𝙤 𝙙𝙖 𝙘𝙖𝙗𝙧𝙖 𝙘𝙚𝙜𝙖</h1>
+    <h2>Séra que você consegue vencer com os olhos vendados?</h2>
+    <button class="btn" onclick="iniciarJogo()">Jᴏɢᴀʀ</button>
+</div>
+
+<!-- Tela do Jogo -->
+<div id="tela-jogo">
+    <h2>Encontre o alvo usando as setas!</h2>
+    <div id="info-jogo">
+        Nível: <span id="nivel-valor">1</span> |
+        <span id="cronometro" style="display:none;">⏱️ Tempo: <span id="tempo">0</span>s</span>
+    </div>
+    <div id="jogo-area" style="width: 600px; height: 400px;">
+        <div class="player" id="player"></div>
+        <div class="alvo" id="alvo"></div>
+    </div>
+    <div id="dica">Dica: ...</div>
+</div>
+<!--Tela final-->
+<div id="tela-final">
+    <div id="mensagem-final"></div>
+    <button onclick="reiniciarJogo()" class="btn">Jogar Novamente</button>
+</div>
+<!-- Banner da fase -->
+<div id="fase-banner">Fase 1</div>
+
+<script>
+    const telaInicial = document.getElementById("tela-inicial");
+    const telaJogo = document.getElementById("tela-jogo");
+    const player = document.getElementById("player");
+    const alvo = document.getElementById("alvo");
+    const dica = document.getElementById("dica");
+    const area = document.getElementById("jogo-area");
+    const nivelSpan = document.getElementById("nivel-valor");
+    const cronometroDiv = document.getElementById("cronometro");
+    const tempoSpan = document.getElementById("tempo");
+    const faseBanner = document.getElementById("fase-banner");
+
+    let px = 50, py = 50;
+    let ax, ay;
+    let passo = 10;
+    let areaWidth = 600;
+    let areaHeight = 400;
+    let nivel = 1;
+    let distanciaMinima = 20;
+    let tempoRestante = 0;
+    let cronometro;
+    let jogoconcluido = false; //nova variavel de controle
+
+    window.onload = () => {
+        telaInicial.style.display = "flex";
+    };
+
+    function mostrarFaseAtual() {
+        faseBanner.textContent = "Fase " + nivel;
+        faseBanner.style.display = "block";
+        faseBanner.style.opacity = 1;
+
+        setTimeout(() => {
+            faseBanner.style.opacity = 0;
+            setTimeout(() => {
+                faseBanner.style.display = "none";
+            }, 500);
+        }, 1500);
+    }
+
+    function iniciarJogo() {
+        jogoconcluido = false; //reseatar controle de vitoria
+
+        telaInicial.style.display = "none";
+        telaJogo.style.display = "flex";
+
+        document.body.style.backgroundImage = 'url("https://www.shutterstock.com/image-vector/meadow-landscape-pixel-art-element-260nw-2432633657.jpg")';
+        document.body.style.backgroundSize = "cover";
+
+        // Ajustar área com base no nível
+        areaWidth = 600 + (nivel - 1) * 50;
+        areaHeight = 400 + (nivel - 1) * 30;
+        area.style.width = areaWidth + "px";
+        area.style.height = areaHeight + "px";
+
+        // Ajustar dificuldade
+        distanciaMinima = 20 - Math.min(nivel * 2, 15);
+
+        // Reposicionar jogador e alvo
+        px = 50;
+        py = 50;
+        player.style.left = px + "px";
+        player.style.top = py + "px";
+
+        ax = Math.floor(Math.random() * (areaWidth - 30));
+        ay = Math.floor(Math.random() * (areaHeight - 30));
+        alvo.style.left = ax + "px";
+        alvo.style.top = ay + "px";
+        alvo.style.display = "none";
+
+        nivelSpan.textContent = nivel;
+
+        mostrarFaseAtual();
+
+        // Cronômetro em certos níveis
+        if (nivel === 3 || nivel === 5 || nivel >= 7) {
+            tempoRestante = 40 - nivel;
+            if (tempoRestante < 5) tempoRestante = 5;
+            tempoSpan.textContent = tempoRestante;
+            cronometroDiv.style.display = "inline";
+            iniciarCronometro();
+        } else {
+            pararCronometro();
+            cronometroDiv.style.display = "none";
+        }
+
+        atualizarDica();
+    }
+
+    function iniciarCronometro() {
+        clearInterval(cronometro);
+        cronometro = setInterval(() => {
+            tempoRestante--;
+            tempoSpan.textContent = tempoRestante;
+            if (tempoRestante <= 0) {
+                clearInterval(cronometro);
+               mostrartelafinal(false); // agora mostra corretamente a tela de derrota
+                iniciarJogo();
+            }
+        }, 1000);
+    }
+
+    function pararCronometro() {
+        clearInterval(cronometro);
+    }
+
+    function atualizarDica() {
+        let dist = Math.hypot(ax - px, ay - py);
+        if (dist < 30) {
+            dica.textContent = "🔥 Quente! Você está muito perto!";
+        } else if (dist < 80) {
+            dica.textContent = "🌡️ Morno... chegando!";
+        } else {
+            dica.textContent = "❄️ Frio... está longe!";
+        }
+    }
+
+    function moverPlayer(dx, dy) {
+        px = Math.max(0, Math.min(areaWidth - 30, px + dx));
+        py = Math.max(0, Math.min(areaHeight - 30, py + dy));
+
+        player.style.left = px + "px";
+        player.style.top = py + "px";
+
+        atualizarDica();
+        checarVitoria();
+    }
+
+    function checarVitoria() {
+        if(jogoconcluido) return; //impede múltiplas vitória 
+        if (Math.abs(px - ax) < distanciaMinima && Math.abs(py - ay) < distanciaMinima) {
+            jogoconcluido = true; //marca como concluido
+            dica.textContent = "🎉 Você encontrou o alvo!";
+            alvo.style.display = "block";
+            pararCronometro();
+
+            setTimeout(() => {
+                if(nivel >= 5){
+                    mostrartelafinal(true); // venceu o jogo
+                } else{
+                    nivel++;
+                    iniciarJogo()
+                }
+            }, 1000);
+        }
+    }
+
+    function mostrartelafinal(venceu){
+        const tela = document.getElementById("tela-final");
+        const mensagem = document.getElementById("mensagem-final");
+
+        if(venceu){
+            mensagem.textContent = "Parabéns, você venceu o jogo!";
+            mensagem.style.color = "red";
+        } else {
+            mensagem.textContent = "Você perdeu... mas pode tentar de novo!";
+            mensagem.style.color = "red";
+        }
+         
+        tela.style.display = "flex";
+        telaJogo.style.display = "none";
+        pararCronometro()
+    }
+
+    function reiniciarJogo(){
+        nivel = 1;
+        iniciarJogo();
+        document.getElementById("tela-final").style.display = "none";
+    }
+    document.addEventListener("keydown", (e) => {
+        if (telaJogo.style.display === "flex") {
+            if (e.key === "ArrowUp") moverPlayer(0, -passo);
+            if (e.key === "ArrowDown") moverPlayer(0, passo);
+            if (e.key === "ArrowLeft") moverPlayer(-passo, 0);
+            if (e.key === "ArrowRight") moverPlayer(passo, 0);
+        }
+    });
+</script>
+</body>
+</html>
